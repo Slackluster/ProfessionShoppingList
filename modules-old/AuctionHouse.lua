@@ -28,7 +28,9 @@ app.Event:Register("AUCTION_HOUSE_SHOW", function(addOnName, containsBindings)
 					app:CreateShoppingList()
 				end
 			end)
-			app:CreateShoppingList()
+			if AuctionatorShoppingFrame:IsShown() then
+				app:CreateShoppingList()
+			end
 			app.Flag.AuctionatorHook = true
 		end
 	end)
@@ -143,15 +145,18 @@ function app:CreateShoppingList(export)
 			return table.concat(searchString, ";")
 		end
 	elseif C_AddOns.IsAddOnLoaded("Auctionator") then
-		app.Flag.ShoppingListCreated = true
 		if next(shoppingList) ~= nil then
 			local searchString = {}
 			for _, item in ipairs(shoppingList) do
 				table.insert(searchString, Auctionator.API.v1.ConvertToSearchString(app.Name, { searchString = item.name, isExact = true, categoryKey = "", tier = item.quality, quantity = item.quantity}))
 			end
 			Auctionator.API.v1.CreateShoppingList(app.Name, "PSL", searchString)
+			if AuctionatorShoppingFrame and AuctionatorShoppingFrame:IsShown() then
+				app.Flag.ShoppingListCreated = true
+			end
 		elseif Auctionator.Shopping.ListManager:GetIndexForName("PSL") then
 			Auctionator.Shopping.ListManager:Delete("PSL")
+			app.Flag.ShoppingListCreated = false
 		end
 	end
 end
