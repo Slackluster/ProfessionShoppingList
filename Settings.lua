@@ -376,10 +376,8 @@ function app:CreateSettings()
 
 		if parentSetting and parentCheckbox then
 			checkbox:SetParentInitializer(parentCheckbox, function() return parentSetting:GetValue() end)
-			if callback then
-				parentSetting:SetValueChangedCallback(callback)
-			end
-		elseif callback then
+		end
+		if callback then
 			setting:SetValueChangedCallback(callback)
 		end
 
