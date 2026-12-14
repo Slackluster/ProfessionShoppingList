@@ -40,4 +40,4 @@ Currently supported addons:
 ## If you are experiencing issues
 - Use `/psl clear`. Sometimes stuff gets stuck, or old data needs to be cleared.
 - Check if the issue occurs with only this addon enabled, or if the issue is a feature you can disable from the addon's settings menu.
-- If the issues persist or you have other feedback, feel free to join the [Discord](https://discord.gg/FwWZZ39kPX) and ask in the `#profession-shopping-list` channel, or create a [ticket on GitHub](https://github.com/Slackluster/ProfessionShoppingList/issues). :)
+- If the issues persist or you have other feedback, feel free to join the [Discord](https://discord.gg/WZRqhqSpvg) and ask in the `#profession-shopping-list` channel, or create a [ticket on GitHub](https://github.com/Slackluster/ProfessionShoppingList/issues). :)
