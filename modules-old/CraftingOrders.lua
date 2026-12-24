@@ -706,6 +706,12 @@ app.Event:Register("CRAFTINGORDERS_UPDATE_ORDER_COUNT", function(orderType, numO
 		app.OrderInfo = app.OrderInfo or {}
 		app.Flag.ProcessingOrders = app.Flag.ProcessingOrders or 0
 
+		local skillUpColors = {
+			[Enum.TradeskillRelativeDifficulty.Optimal] = "FF8040",
+			[Enum.TradeskillRelativeDifficulty.Medium] = "FFFF00",
+			[Enum.TradeskillRelativeDifficulty.Easy] = "40BF40",
+		}
+
 		local function OnFrameInitialized(_, v, data)
 			app.Flag.ProcessingOrders = app.Flag.ProcessingOrders + 1
 
@@ -725,11 +731,12 @@ app.Event:Register("CRAFTINGORDERS_UPDATE_ORDER_COUNT", function(orderType, numO
 
 				local function doTheThing()
 					local recipeInfo = C_TradeSkillUI.GetRecipeInfo(data.option.spellID)
+					local profInfo = C_TradeSkillUI.GetProfessionInfoByRecipeID(data.option.spellID)
 					app.OrderInfo[key] = {
 						view = v.option,
 						learned = recipeInfo.learned,
 						spellID = data.option.spellID,
-						skillLineID = C_TradeSkillUI.GetProfessionInfoByRecipeID(data.option.spellID).professionID,
+						skillLineID = profInfo.professionID,
 						orderID = data.option.orderID,
 						isRecraft = data.option.isRecraft,
 						expirationTime = data.option.expirationTime,
@@ -1072,6 +1079,9 @@ app.Event:Register("CRAFTINGORDERS_UPDATE_ORDER_COUNT", function(orderType, numO
 						local texture = app.OrderAdjustments[v].firstCraft:CreateTexture(nil, "ARTWORK")
 						texture:SetAllPoints(app.OrderAdjustments[v].firstCraft)
 						texture:SetAtlas("Professions_Icon_FirstTimeCraft", true)
+
+						app.OrderAdjustments[v].skillUp = v:CreateFontString(nil, "ARTWORK", "GameFontNormalOutline")
+						app.OrderAdjustments[v].skillUp:SetJustifyH("RIGHT")
 					end
 
 					app.OrderAdjustments[v].key = key
@@ -1079,9 +1089,11 @@ app.Event:Register("CRAFTINGORDERS_UPDATE_ORDER_COUNT", function(orderType, numO
 					app.OrderAdjustments[v].tracked:SetPoint("RIGHT", v.cells[1], -10, 0)
 					app.OrderAdjustments[v].unlearned:SetPoint("RIGHT", v.cells[1], -10, 0)
 					app.OrderAdjustments[v].firstCraft:SetPoint("RIGHT", v.cells[1], -12, 0)
+					app.OrderAdjustments[v].skillUp:SetPoint("RIGHT", v.cells[1], -30, 0)
 					app.OrderAdjustments[v].tracked:Hide()
 					app.OrderAdjustments[v].unlearned:Hide()
 					app.OrderAdjustments[v].firstCraft:Hide()
+					app.OrderAdjustments[v].skillUp:Hide()
 
 					if app.Data.Recipes[key] then
 						app.OrderAdjustments[v].tracked:Show()
@@ -1090,6 +1102,15 @@ app.Event:Register("CRAFTINGORDERS_UPDATE_ORDER_COUNT", function(orderType, numO
 					elseif recipeInfo.firstCraft then
 						app.OrderAdjustments[v].firstCraft:Show()
 						app.OrderInfo[key].knowledge[app.OrderInfo[key].skillLineID] = (app.OrderInfo[key].knowledge[app.OrderInfo[key].skillLineID] or 0) + 1
+					end
+
+					if data.option.orderType == Enum.CraftingOrderType.Npc and recipeInfo.learned and profInfo and profInfo.maxSkillLevel and profInfo.maxSkillLevel > 0 and profInfo.skillLevel < profInfo.maxSkillLevel then
+						local color = skillUpColors[recipeInfo.relativeDifficulty]
+						if color then
+							local points = (recipeInfo.numSkillUps and recipeInfo.numSkillUps > 0) and recipeInfo.numSkillUps or 1
+							app.OrderAdjustments[v].skillUp:SetText("|cff" .. color .. "+" .. points .. "|r")
+							app.OrderAdjustments[v].skillUp:Show()
+						end
 					end
 
 					app.Flag.ProcessingOrders = app.Flag.ProcessingOrders - 1
