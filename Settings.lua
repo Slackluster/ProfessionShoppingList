@@ -538,6 +538,12 @@ function app:CreateSettings()
 
 	checkbox("showCraftCostTooltip", L.SHOW_CRAFTING_COST, L.SHOW_CRAFTING_COST_DESC, true, nil, parentSetting, parentCheckbox)
 
+	checkbox("excludeVendorMats", L.EXCLUDE_VENDOR_MATS, L.EXCLUDE_VENDOR_MATS_DESC, true, function()
+		if app.Flag.AuctionHouseIsOpen then
+			app:CreateShoppingList()
+		end
+	end)
+
 	if app.Retail then
 
 	dropdown("reagentQuality", L.MINIMUM_REAGENT_QUALITY, L.MINIMUM_REAGENT_QUALITY_DESC, 1, {

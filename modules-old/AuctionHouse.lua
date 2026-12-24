@@ -115,7 +115,7 @@ function app:CreateShoppingList(export)
 					end
 				end
 
-				if reagentCount > 0 then
+				if reagentCount > 0 and app.Settings.excludeVendorMats then
 					local vendorPrice = app.Cache.VendorItems and app.Cache.VendorItems[reagentID]
 					if not vendorPrice and C_AddOns.IsAddOnLoaded("TradeSkillMaster") and TSM_API and TSM_API.GetCustomPriceValue then
 						vendorPrice = TSM_API.GetCustomPriceValue("VendorBuy", "i:" .. reagentID)
